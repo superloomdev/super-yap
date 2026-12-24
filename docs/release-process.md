@@ -25,8 +25,9 @@ Rules:
 - Build number (`CFBundleVersion`) = 7 + the number of commits reachable
   from `HEAD`. Use a full checkout for release builds. The first commit
   generates build 8, above the previously distributed build 7.
-- Git tag per release: `vMAJOR.MINOR.PATCH`, annotated, created by
-  `release.sh`. Tags are local until the user explicitly asks to push.
+- `release.sh` creates an annotated `vMAJOR.MINOR.PATCH` tag for a DMG
+  release. Public .pkg releases use `vX.Y.Z-build-N` on the build's
+  source commit. Push tags only when SJ explicitly asks.
 
 ## Changelog
 
@@ -93,8 +94,8 @@ never appear in Finder/Spotlight/System Settings (pitfall P13).
 (`scripts/package-pkg.sh '/path/to/Super Yap.app'`). The packager
 verifies the built app (bundle ID, version, arm64, minimum OS,
 signature, entitlements, NOTICE, and distribution link metadata). The default output
-is an unsigned local preview at
-`build/dist/super-yap-X.Y.Z-build-N-arm64-installer-preview.pkg`; the public
+is an unsigned preview at
+`build/dist/super-yap-X.Y.Z-build-N-arm64-installer-preview.pkg`; the signed
 mode writes `super-yap-X.Y.Z-build-N-arm64.pkg`, each with a `.sha256` sidecar.
 The script refuses to overwrite existing artifacts. Set `SY_BUILD_DIR`
 to place all build output elsewhere.
@@ -151,10 +152,8 @@ version/build, run `scripts/lint.sh` and `scripts/test.sh`, then
 `scripts/build-installer.sh` (or `--public`). Inspect all ten captures
 (visible Overview version and labeled build number, neutral sample data,
 stable names, nothing else on screen) plus the .pkg and its checksum.
-After authorization, send the package, checksum, byte size, notes, and
-the captures folder to the website team by hand. The website download
-link uses the exact package filename. Nothing is deployed from
-this workflow.
+Send the captures folder to the website team after review. Publish the
+installer separately using the GitHub Release steps below.
 
 Captures need an unlocked macOS GUI session on the primary display with
 Screen Recording granted to the runner, and the same macOS, scale,
@@ -172,6 +171,26 @@ scripts/capture-ui.sh \
 
 The version/build check must match; `--match-app` never installs the app.
 
+### Publish the installer on GitHub
+
+After capture review and SJ's approval, publish every public installer
+build on [Super Yap GitHub Releases](https://github.com/superloomdev/super-yap/releases).
+The website links directly to the release asset; it does not host the .pkg.
+
+1. Check the installer checksum and the payload's version and build.
+   Record the commit used to build the installer.
+2. Create a draft release. Tag that exact commit as `vX.Y.Z-build-N`.
+   Title the release `Super Yap X.Y.Z (build N)`.
+3. Attach the verified .pkg and its .sha256 sidecar. Keep both filenames
+   and their contents exactly as built. Do not attach the captures.
+4. Write a few plain lines on what changed. For an unsigned preview,
+   state that it is unsigned and not notarized. Tell users to open the
+   .pkg, then go to System Settings → Privacy & Security → Open Anyway
+   if macOS blocks it. Link to the [install guide](user-guide/install.md#if-macos-blocks-the-unsigned-preview).
+5. Verify the draft's target commit and both assets, then publish it.
+6. Verify the public download and checksum. Give SJ the direct asset
+   download URL and the matching captures folder for the website.
+
 ## Scripts (contract)
 
 | Script | Does | Must not |
@@ -183,7 +202,7 @@ The version/build check must match; `--match-app` never installs the app.
 | `scripts/bump.sh major\|minor` | edit `version`, commit `chore: bump version to X.Y.0` | run a build |
 | `scripts/release.sh` | lint → test → bump PATCH → arm64 release build → sign with `SY_SIGN_IDENTITY` (ad-hoc when unset) → drag-to-Applications DMG + SHA256SUMS → changelog roll → release commit → annotated tag | push to any remote |
 | `scripts/package-pkg.sh` | verify built app → unsigned preview or signed, notarized `--public` `.pkg` + checksum under `build/dist` | overwrite existing artifacts, install, or publish |
-| `scripts/build-installer.sh [--public]` | Release build → local ad-hoc or Developer ID-signed/packaged/notarized `.pkg` | bump version, commit, tag, install, or publish |
+| `scripts/build-installer.sh [--public]` | Release build → unsigned ad-hoc or Developer ID-signed/packaged/notarized `.pkg` | bump version, commit, tag, install, or publish |
 | `scripts/clean.sh` | delete `build/` | — |
 | `scripts/dev-reset.sh` | `lsregister -u` stale app copies, `tccutil reset` Microphone + Accessibility, delete `build/`; `--data` also deletes the app-data folder and old defaults | touch `/Applications` |
 
@@ -192,7 +211,7 @@ All scripts: `#!/usr/bin/env bash`, `set -euo pipefail`, run from any cwd
 
 ## Signing & notarization
 
-### Local ad-hoc build
+### Unsigned ad-hoc build
 
 ```bash
 scripts/lint.sh
@@ -201,7 +220,8 @@ scripts/build-installer.sh
 ```
 
 No Apple account or sign-in is required for signing: the app is
-ad-hoc signed and the `.pkg` is unsigned — for local testing only.
+ad-hoc signed and the .pkg is unsigned and not notarized. Publish it only
+when SJ approves it as an unsigned preview.
 A full Xcode install plus XcodeGen is required (`docs/dev-environment.md`).
 Old copies may need fresh Microphone/Accessibility grants.
 
@@ -280,13 +300,11 @@ installed or published.
 
 ## Publishing
 
-- Intended binary download site: `https://super-yap.superloom.co`.
-  Publish the verified `.pkg`, its SHA-256 checksum, and release notes
-  only after a fresh download and upgrade pass on an isolated Mac or VM.
-- Website publishing is manual and explicit. The release scripts do not
-  upload to the website or push git. Source repository publishing is a
-  separate decision.
-- No auto-updater. Get updates from the website.
+- Get updates from the website at `https://super-yap.superloom.co`. The
+  website links to the exact GitHub Release asset. There is no auto-updater.
+- Before a regular signed release, test a fresh download and an upgrade
+  on an isolated Mac or VM. Release scripts do not upload or push.
+- The website update is separate and manual.
 
 ## Branching
 

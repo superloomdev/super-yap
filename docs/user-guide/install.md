@@ -18,6 +18,18 @@ summary: Install with macOS Installer and download the speech model once.
    "Preparing…" while it loads. When the row says Ready, the model is
    warm — dictation has no extra load wait at stop time.
 
+## If macOS blocks the unsigned preview
+
+The preview installer is unsigned and not notarized. Only proceed if you
+downloaded it from the [official GitHub release](https://github.com/superloomdev/super-yap/releases)
+and verified it against the accompanying SHA-256 checksum.
+
+1. Double-click the downloaded .pkg and dismiss the macOS warning.
+2. Open **System Settings → Privacy & Security** and select **Open Anyway**.
+3. Confirm the prompt, then follow Installer's instructions.
+
+See [Apple's guide to opening downloaded software](https://support.apple.com/en-us/102445).
+
 ## Update an existing install
 
 Double-click the new .pkg — Installer asks you to quit a running

@@ -1,3 +1,5 @@
+<img src="docs/assets/super-yap-icon.png" alt="Super Yap app icon" width="96">
+
 # Super Yap
 
 Engineering principles adapted from superloom.dev.
@@ -21,11 +23,10 @@ calls during dictation. It does one thing and tries to do it well.
 
 ## Install
 
-For a standalone .pkg, double-click it and follow macOS Installer. It
-installs to Applications. The unsigned previews are for local testing,
-not public downloads. See the
-[install guide](docs/user-guide/install.md) for updates and permission
-setup, or build from source below.
+Download the .pkg from [GitHub Releases](https://github.com/superloomdev/super-yap/releases)
+and double-click it. macOS Installer puts Super Yap in Applications.
+The current preview is unsigned and not notarized. If macOS blocks it,
+follow the [unsigned preview instructions](docs/user-guide/install.md#if-macos-blocks-the-unsigned-preview).
 
 On first run it asks for two permissions and tells you why:
 
@@ -46,10 +47,10 @@ open SuperYap.xcodeproj
 Or skip opening Xcode: `scripts/build.sh` produces
 `build/debug/Super Yap.app` (a full Xcode install is still required).
 
-`scripts/build-installer.sh` builds a Release app and a local ad-hoc
-`.pkg`; `--public` produces the signed, notarized package for website
-distribution. See [docs/release-process.md](docs/release-process.md)
-for the Apple account prerequisites.
+`scripts/build-installer.sh` builds a Release app and an unsigned preview
+`.pkg`. Use `--public` to build a signed, notarized package. See the
+[release guide](docs/release-process.md) for signing requirements and
+GitHub publishing steps.
 
 Requires macOS 14+, Xcode 16+, and an Apple Silicon Mac (M1 or later).
 

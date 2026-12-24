@@ -1,5 +1,14 @@
 # Research Log
 
+## 2026-12-24 · GitHub installer downloads
+
+- [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)
+  hosts the installer and checksum under the build's tag. The website
+  links to the installer asset rather than hosting a second copy.
+- [Apple's download safety guide](https://support.apple.com/en-us/102445)
+  describes Open Anyway. Disclose signing and notarization status before
+  users choose whether to open the unsigned preview.
+
 ## 2026-12-24 · Build numbers on installers
 
 - The package filename, Introduction and capture folder use the app
