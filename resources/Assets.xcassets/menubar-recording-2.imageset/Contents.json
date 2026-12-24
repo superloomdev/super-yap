@@ -1,0 +1,7 @@
+{
+  "images" : [
+    { "idiom" : "mac", "scale" : "1x", "filename" : "menubar-recording-2.png" },
+    { "idiom" : "mac", "scale" : "2x", "filename" : "menubar-recording-2@2x.png" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}

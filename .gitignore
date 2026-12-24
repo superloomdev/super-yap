@@ -1,0 +1,18 @@
+# Xcode / macOS
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+.swiftpm/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# Editor
+.swiftformat.cache
+
+# developer-local config (see docs/dev-environment.md)
+__dev__/*
+!__dev__/README.md

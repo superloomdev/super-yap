@@ -1,0 +1,4 @@
+--swiftversion 6.0
+--exclude build,__dev__,design,SuperYap.xcodeproj,.git
+--disable trailingCommas
+--typeblanklines insert

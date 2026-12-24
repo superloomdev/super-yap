@@ -1,0 +1,128 @@
+name: SuperYap
+options:
+  bundleIdPrefix: co.superloom
+  deploymentTarget:
+    macOS: "14.0"
+  groupSortPosition: top
+  createIntermediateGroups: true
+  usesTabs: false
+  fileTypes:
+    icon:
+      file: true
+      buildPhase: resources
+  indentWidth: 4
+  tabWidth: 4
+  developmentLanguage: en
+attributes:
+  LastSwiftUpdateCheck: 1600
+packages:
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio
+    exactVersion: 0.17.7
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 1.10.0
+settings:
+  base:
+    MARKETING_VERSION: ${SY_MARKETING_VERSION}
+    CURRENT_PROJECT_VERSION: ${SY_BUILD_NUMBER}
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_IDENTITY: "${SY_SIGN_IDENTITY}"
+    GENERATE_INFOPLIST_FILE: NO
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+targets:
+  SuperYap:
+    type: application
+    platform: macOS
+    sources:
+      - path: sources
+        excludes:
+          - "**/.gitkeep"
+      - path: resources
+        excludes:
+          - "**/.gitkeep"
+          - "Info.plist"
+          - "SuperYap.entitlements"
+          - "dmg/**"
+    settings:
+      base:
+        PRODUCT_NAME: "Super Yap"
+        PRODUCT_MODULE_NAME: SuperYap
+        PRODUCT_BUNDLE_IDENTIFIER: co.superloom.superyap
+        INFOPLIST_FILE: resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: resources/SuperYap.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+    dependencies:
+      - package: FluidAudio
+      - package: KeyboardShortcuts
+  SuperYapSample:
+    type: application
+    platform: macOS
+    sources:
+      - path: sources
+        excludes:
+          - "**/.gitkeep"
+          - "app"
+      - path: sample
+        excludes:
+          - "**/.gitkeep"
+      - path: resources/indicator-previews
+        buildPhase: resources
+      - path: resources/AppIcon.icon
+      - path: resources/Localizable.xcstrings
+        buildPhase: resources
+      - path: resources/NOTICE.txt
+        buildPhase: resources
+      - path: resources/DistributionLinks.plist
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: "Super Yap Sample"
+        PRODUCT_MODULE_NAME: SuperYapSample
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: co.superloom.superyap.sample
+        INFOPLIST_FILE: resources/Info.plist
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SY_SAMPLE"
+    dependencies:
+      - package: FluidAudio
+      - package: KeyboardShortcuts
+  SuperYapTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: tests
+        excludes:
+          - "**/.gitkeep"
+          - "perf"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.superloom.superyap.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Super Yap.app/Contents/MacOS/Super Yap
+        BUNDLE_LOADER: $(TEST_HOST)
+    dependencies:
+      - target: SuperYap
+schemes:
+  SuperYap:
+    build:
+      targets:
+        SuperYap: all
+        SuperYapTests:
+          - test
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SuperYapTests
+  SuperYapSample:
+    build:
+      targets:
+        SuperYapSample: all
+    run:
+      config: Debug
